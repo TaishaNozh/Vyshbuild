@@ -1,0 +1,146 @@
+{
+  "info": {
+    "name": "ВышBuild",
+    "description": "Все ключевые API через Gateway. Перед запуском: docker compose up. В запросах сдачи выберите файл в поле file",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "assignmentId",
+      "value": "hw-1"
+    },
+    {
+      "key": "submissionId",
+      "value": ""
+    },
+    {
+      "key": "reportId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Студент",
+      "item": [
+        {
+          "name": "Сдать работу",
+          "request": {
+            "method": "POST",
+            "description": "Gateway => Store => Analysis. Выберите zip или файл с исходником в поле file. id сдачи и отчёта сохраняются в переменные коллекции",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "studentName",
+                  "value": "Иванова А.",
+                  "type": "text"
+                },
+                {
+                  "key": "assignmentId",
+                  "value": "{{assignmentId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/submissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "submissions"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const body = pm.response.json();",
+                  "    pm.collectionVariables.set('submissionId', body.submission.id);",
+                  "    pm.collectionVariables.set('reportId', body.report.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Преподаватель",
+      "item": [
+        {
+          "name": "Отчёт по id",
+          "request": {
+            "method": "GET",
+            "description": "Один build report",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/{{reportId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "{{reportId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Сводка по заданию (JSON)",
+          "request": {
+            "method": "GET",
+            "description": "Статусы и флаг success по всем сдачам задания",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/assignments/{{assignmentId}}/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "assignments",
+                "{{assignmentId}}",
+                "reports"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Сводка по заданию (HTML)",
+          "request": {
+            "method": "GET",
+            "description": "Карточки билдов — открыть в браузере",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/assignments/{{assignmentId}}/reports/view",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "assignments",
+                "{{assignmentId}}",
+                "reports",
+                "view"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
