@@ -1,0 +1,28 @@
+services:
+  # File Storing Service — хранение сдач и файлов
+  store:
+    build: ./src/StoreService
+    ports:
+      - "5001:8080"
+
+  # File Analysis Service — проверка на сборку и отчёты
+  analysis:
+    build: ./src/AnalysisService
+    environment:
+      - StoreUrl=http://store:8080
+    ports:
+      - "5002:8080"
+    depends_on:
+      - store
+
+  # API Gateway — единая точка входа для клиента
+  gateway:
+    build: ./src/Gateway
+    environment:
+      - StoreUrl=http://store:8080
+      - AnalysisUrl=http://analysis:8080
+    ports:
+      - "8080:8080"
+    depends_on:
+      - store
+      - analysis
